@@ -1,5 +1,9 @@
 # TinyDictate 🎙️
-Private Chrome MV3 extension prototype. Local voice-to-text for a selected input, textarea or supported contenteditable on a web page. No paid API or audio upload. Persian, English; only the selected language pack downloads on first use (about 34 / 32 MiB), verifies SHA-256 and caches locally.
+Public beta Chrome MV3 extension prototype. Local voice-to-text for a selected input, textarea or supported contenteditable on a web page. No paid API or audio upload. Persian, English; only the selected language pack downloads on first use (about 34 / 32 MiB), verifies SHA-256 and caches locally.
+
+## Try the beta
+
+This project is available publicly for early testers. It is not yet a Chrome Web Store release. Build from source using the instructions below, or use a prepared beta ZIP when one is available. Share bugs and feedback in GitHub Issues; use non-sensitive sample text while testing.
 
 ## Windows / Chrome setup
 
