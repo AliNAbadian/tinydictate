@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSpeech } from '@/features/dictation/hooks/use-speech';
-import { activeTarget, updateTarget, releaseTarget, type Target } from '@/features/field/model/target';
+import { activeTarget, checkTarget, updateTarget, releaseTarget, type Target } from '@/features/field/model/target';
+
+import {microphonePermission,openMicrophonePermissionPage} from '@/features/dictation/model/microphone';
 
 const OPTIONAL_FIELD = 'Select a text field on the page';
 
@@ -108,9 +110,9 @@ export function useDictation() {
       if (!alive || tab?.id === undefined) return;
       tabId.current = tab.id;
       try {
-        const result = await chrome.tabs.sendMessage(tab.id, {type: 'tiny-check'});
+        const available = await checkTarget(tab.id,tab.url);
         if (alive && tabId.current === tab.id && !armed.current) {
-          setTargetLabel(result?.available ? 'Text field selected' : OPTIONAL_FIELD);
+          setTargetLabel(available ? 'Text field selected' : OPTIONAL_FIELD);
         }
       } catch { /* Toolbar injection may still be starting. */ }
     }
@@ -130,6 +132,7 @@ export function useDictation() {
       if (wasArmed) stopRef.current();
       setTargetLabel(OPTIONAL_FIELD);
       if (wasArmed) setError('Tab changed. Dictation stopped; open TinyDictate on the new tab.');
+      void init();
     };
     chrome.runtime.onMessage?.addListener(fieldListener);
     chrome.tabs.onActivated.addListener(tabListener);
@@ -162,7 +165,15 @@ export function useDictation() {
     setError('');
     setTranscript('');
     try {
-      const t = await activeTarget(tabId.current ?? undefined);
+      if (location.protocol==='chrome-extension:') {
+        const permission=await microphonePermission();
+        if (permission === 'prompt' || permission === 'denied') {
+          setError('Enable microphone access in the new TinyDictate tab, then return and start dictation.');
+          await openMicrophonePermissionPage();
+          return;
+        }
+      }
+      const t = await activeTarget();
       tabId.current = t.tabId;
       target.current = t;
       armed.current = true;

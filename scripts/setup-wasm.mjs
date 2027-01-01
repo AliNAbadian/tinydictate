@@ -1,2 +1,10 @@
-import {createHash} from 'node:crypto';import {mkdir,readFile,writeFile} from 'node:fs/promises';import {fileURLToPath} from 'node:url';
-const dir=fileURLToPath(new URL('../public/asr/',import.meta.url));const file=dir+'tinyasr.wasm';const expected='feaf674f85b66ff80243397f3c10f103d5eef92ffae277490601ea45af2eb0e7';const hash=b=>createHash('sha256').update(b).digest('hex');await mkdir(dir,{recursive:true});let cached;try{cached=await readFile(file)}catch{}if(!cached||hash(cached)!==expected){const r=await fetch('https://raw.githubusercontent.com/dkaraush/tinyasr/caecfc07cc1ebc5cc13337642ae7641c56455a6d/web/tinyasr.wasm');if(!r.ok)throw new Error(`WASM download ${r.status}`);const bytes=Buffer.from(await r.arrayBuffer());if(hash(bytes)!==expected)throw new Error('WASM checksum mismatch');await writeFile(file,bytes);}console.log('Pinned executable WASM verified and bundled locally.');
+import {fileURLToPath} from 'node:url';
+import {assets,ensureAsset} from './setup-models.mjs';
+
+// MV3: package all executable code and the fixed VAD graph at build time.
+// Only pinned speech-language weights are fetched after install.
+const destination=fileURLToPath(new URL('../public/asr/',import.meta.url));
+for(const asset of assets.filter(asset=>asset.name==='tinyasr.wasm'||asset.name==='silero_vad.onnx.gz')){
+ await ensureAsset(destination,asset);
+}
+console.log('Pinned executable WASM and VAD graph verified and bundled locally.');

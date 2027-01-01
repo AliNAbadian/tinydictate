@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import {microphoneError} from "../model/microphone";
 import type { ModelProgress } from "../api/model-loader";
 import {
   mergeTranscript,
@@ -168,7 +169,7 @@ export function useSpeech(
       setRecording(false);
       setLoading(false);
       setProgress(null);
-      setStatus(e instanceof Error ? e.message : "Could not start microphone");
+      setStatus(microphoneError(e));
     }
   }
   function pauseSegment() {

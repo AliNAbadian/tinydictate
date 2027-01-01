@@ -120,6 +120,17 @@ export async function loadModelAsset(
 ): Promise<ArrayBuffer> {
   const asset = assets.find((a) => a.name === name);
   if (!asset) throw new Error("Unknown TinyASR asset");
+  // The executable engine and fixed VAD graph must be packaged, never
+  // obtained from a remote source or from an old runtime cache.
+  if (name === 'tinyasr.wasm' || name === 'silero_vad.onnx.gz') {
+    try {
+      const response=await fetch(`/asr/${name}`,{cache:'no-store',signal:AbortSignal.timeout(10000)});
+      const bytes=await downloadVerifiedAsset(response,asset,(loaded,total)=>onProgress({name,loaded,total,phase:'download'}));
+      return decode(bytes);
+    } catch {
+      throw new Error(`Packaged TinyASR asset missing or invalid (${name}). Rebuild and reload the extension.`);
+    }
+  }
   const url = `${base}/${asset.path}`;
   let cache: Cache | undefined;
   try {
@@ -171,7 +182,6 @@ export async function loadModelAsset(
     }
   }
   if (!response) {
-    if(name==='tinyasr.wasm')throw new Error('Packaged TinyASR engine missing. Rebuild and reload the extension.');
     onProgress({name,loaded:0,total:asset.size,phase:'download'});
     const remote=await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(180000)});
     bytes=await downloadVerifiedAsset(remote,asset,report);
