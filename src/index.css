@@ -3,20 +3,24 @@
 @import "@fontsource-variable/vazirmatn";
 @theme inline {
   --font-sans: "Inter Variable", "Vazirmatn Variable", sans-serif;
-  --color-background: #101116;
-  --color-foreground: #f8fafc;
+  --color-background: #141415;
+  --color-foreground: #ededed;
+  --color-surface: #19191b;
+  --color-raised: #232325;
+  --color-hairline: rgba(237, 237, 237, 0.09);
+  --color-secondary-text: #a1a1a6;
   --color-primary: #c8f480;
   --color-primary-foreground: #142311;
-  --color-muted: #20232d;
-  --color-muted-foreground: #a1a1aa;
-  --color-border: #353945;
-  --color-input: #353945;
+  --color-muted: #232325;
+  --color-muted-foreground: #929297;
+  --color-border: #353537;
+  --color-input: #353537;
   --color-ring: #c8f480;
-  --color-secondary: #262a34;
-  --color-secondary-foreground: #f3f4f6;
-  --color-destructive: #f87171;
-  --color-accent: #222831;
-  --color-accent-foreground: #fff;
+  --color-secondary: #232325;
+  --color-secondary-foreground: #ededed;
+  --color-destructive: #e5484d;
+  --color-accent: #232325;
+  --color-accent-foreground: #ededed;
   --radius-lg: 0.75rem;
 }
 html {
@@ -25,8 +29,8 @@ html {
 body {
   margin: 0;
   min-width: 320px;
-  background: #101116;
-  color: #f8fafc;
+  background: #141415;
+  color: #ededed;
   font-family: var(--font-sans);
 }
 textarea[dir="auto"] {
