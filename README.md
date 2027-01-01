@@ -5,12 +5,22 @@ Public beta Chrome MV3 extension prototype. Local voice-to-text for a selected i
 
 This project is open source under Apache-2.0 and available publicly for early testers. It is not yet a Chrome Web Store release.
 
-1. Download the beta ZIP from [GitHub Releases](https://github.com/AliNAbadian/tinydictate/releases).
+1. Open the TinyDictate installation guide and click **Download TinyDictate.zip**. If you have the source checkout, run `npm ci` and `npm run build:guide` with Node.js 24, then open `install-guide/index.html`. The GitHub source ZIP cannot be loaded directly.
 2. Extract it into its own folder.
 3. Open `chrome://extensions`, enable Developer mode, select **Load unpacked**, and choose the folder containing `manifest.json`.
 4. Open TinyDictate on an ordinary webpage, enable its microphone permission, and select a writable text field. Choose a language and start dictation. The first use downloads the selected model.
 
 Share bugs and feedback in GitHub Issues; use non-sensitive sample text while testing. You can also build from source below.
+
+## Building the installation guide
+
+`npm run build:guide` builds the extension and produces a standalone page and matching ZIP in `install-guide/`. Keep both files together. Test the guide locally with `node tests/guide-browser.mjs` using Chrome or set `CHROMIUM_PATH`. This checks the download and walkthrough but does not install the extension.
+
+### Publish the documentation on GitHub Pages
+
+After approval, merge the site and workflow into the default branch. In repository **Settings ? Pages**, choose **GitHub Actions** as the source. In **Actions ? Publish installation docs ? Run workflow**, select the reviewed branch and run it. The deployment summary provides the live URL. The expected project URL is https://alinabadian.github.io/tinydictate/.
+
+Deployment is manual. Repeat the workflow for each update. It builds and tests the guide and matching extension ZIP together. Only the generated `install-guide/` directory is uploaded.
 
 ## Windows / Chrome setup
 
