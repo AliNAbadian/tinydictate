@@ -3,7 +3,14 @@ Public beta Chrome MV3 extension prototype. Local voice-to-text for a selected i
 
 ## Try the beta
 
-This project is available publicly for early testers. It is not yet a Chrome Web Store release. Build from source using the instructions below, or use a prepared beta ZIP when one is available. Share bugs and feedback in GitHub Issues; use non-sensitive sample text while testing.
+This project is open source under Apache-2.0 and available publicly for early testers. It is not yet a Chrome Web Store release.
+
+1. Download the beta ZIP from [GitHub Releases](https://github.com/AliNAbadian/tinydictate/releases).
+2. Extract it into its own folder.
+3. Open `chrome://extensions`, enable Developer mode, select **Load unpacked**, and choose the folder containing `manifest.json`.
+4. Open TinyDictate on an ordinary webpage, enable its microphone permission, and select a writable text field. Choose a language and start dictation. The first use downloads the selected model.
+
+Share bugs and feedback in GitHub Issues; use non-sensitive sample text while testing. You can also build from source below.
 
 ## Windows / Chrome setup
 
@@ -40,3 +47,11 @@ For integration fixture: `npm run setup:models && npm run build`, run `npm run d
 - Keep WASM, workers, JavaScript and the fixed VAD graph inside the built extension. Only fixed SHA-256-verified speech language weights are fetched from the pinned upstream assets. No remote script execution; no audio upload, no form submission, no password/OTP input.
 - Read Chrome's [activeTab guide](https://developer.chrome.com/docs/extensions/develop/concepts/activeTab), [scripting API](https://developer.chrome.com/docs/extensions/reference/api/scripting), [Side Panel API](https://developer.chrome.com/docs/extensions/reference/api/sidePanel), and [MV3 remote-hosted code guidance](https://developer.chrome.com/docs/extensions/develop/migrate/remote-hosted-code). The [Chromium extensions team discussion on microphone capture](https://groups.google.com/a/chromium.org/g/chromium-extensions/c/V09VMCLzvWM) describes the initial permission limitation.
 - Chrome Web Store approval and real Windows Chrome permission UX must be verified separately; passing fixture tests does not establish approval.
+
+## Contributing
+
+Fork the repository, create a feature branch from `develop`, and submit a pull request targeting `develop`. Contributions are reviewed by the maintainer before merging. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+TinyDictate is licensed under [Apache-2.0](LICENSE). Third-party code, models, and fonts retain their respective licenses; see [NOTICE](NOTICE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and the upstream license files.

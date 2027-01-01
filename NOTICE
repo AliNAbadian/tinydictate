@@ -1,0 +1,15 @@
+TinyDictate
+Copyright 2027 Ali N. Abadian and TinyDictate contributors
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+TinyASR engine, model assets, and WebAssembly interface adaptations are based on
+the TinyASR contributors' Apache-2.0 project:
+https://github.com/dkaraush/tinyasr
+https://huggingface.co/TelegramMessenger/TinyASR
+See LICENSE-TinyASR.txt and THIRD_PARTY_NOTICES.md.
+
+Silero VAD is licensed under MIT by the Silero Team; shadcn UI components are
+licensed under MIT by shadcn. See licenses/ for their license texts.
+The UI craft pass follows Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0,
+as credited in docs/design/unslop-ui.md.
