@@ -21,12 +21,18 @@ export function useSpeech(
   const processor = useRef<ScriptProcessorNode | null>(null);
   const current = useRef<Transcript>({ committed: [], partial: [] });
   const active = useRef(false);
+  const paused = useRef(false);
+  const listening = useRef(false);
+  const resetting = useRef(false);
+  const resetId = useRef(0);
+  const languageRef = useRef<"fa" | "en">("fa");
   const callback = useRef(onText);
   callback.current = onText;
   const phraseCallback = useRef(onPhrase);
   phraseCallback.current = onPhrase;
   function release() {
     active.current = false;
+    listening.current = false;
     processor.current?.disconnect();
     processor.current = null;
     stream.current?.getTracks().forEach((t) => t.stop());
@@ -45,6 +51,9 @@ export function useSpeech(
   async function start(language: "fa" | "en") {
     if (active.current) return;
     active.current = true;
+    paused.current = false;
+    resetting.current = false;
+    languageRef.current = language;
     setLoading(true);
     setProgress(null);
     setStatus("Preparing TinyASR model…");
@@ -116,7 +125,7 @@ export function useSpeech(
       const node = ac.createScriptProcessor(4096, 1, 1);
       processor.current = node;
       node.onaudioprocess = (e) => {
-        if (!active.current) return;
+        if (!active.current || paused.current || resetting.current) return;
         const pcm = resample(e.inputBuffer.getChannelData(0), ac.sampleRate);
         w.postMessage({ type: "audio", pcm }, [pcm.buffer]);
       };
@@ -126,7 +135,9 @@ export function useSpeech(
       node.connect(muted);
       muted.connect(ac.destination);
       w.onmessage = ({ data }) => {
-        if (data.type === "events") {
+        if (data.type === "reset-done" && data.id === resetId.current) {
+          resetting.current = false;
+        } else if (data.type === "events" && !paused.current && !resetting.current) {
           current.current = mergeTranscript(current.current, data.events);
           for (const phrase of committedPhrases(data.events))
             phraseCallback.current?.(phrase);
@@ -146,6 +157,7 @@ export function useSpeech(
           setStatus(`Speech error: ${data.message}`);
         }
       };
+      listening.current = true;
       setStatus("Listening locally…");
       setRecording(true);
       setLoading(false);
@@ -159,6 +171,18 @@ export function useSpeech(
       setStatus(e instanceof Error ? e.message : "Could not start microphone");
     }
   }
+  function pauseSegment() {
+    paused.current = true;
+    current.current = { committed: [], partial: [] };
+  }
+  function resumeSegment() {
+    current.current = { committed: [], partial: [] };
+    if (listening.current && worker.current) {
+      resetting.current = true;
+      worker.current.postMessage({type:"reset", language:languageRef.current, id:++resetId.current});
+    }
+    paused.current = false;
+  }
   function stop() {
     release();
     if(loading&&!recording){worker.current?.terminate();worker.current=null;setLoading(false);setProgress(null);setStatus("Dictation stopped.");return;}
@@ -166,5 +190,5 @@ export function useSpeech(
     setLoading(true);
     worker.current?.postMessage({ type: "stop" });
   }
-  return { recording, loading, status, progress, start, stop };
+  return { recording, loading, status, progress, start, stop, pauseSegment, resumeSegment };
 }

@@ -88,7 +88,8 @@ function stop() {
 }
 ctx.onmessage = async ({ data: m }) => {
   try {
-    if (m.type === "start") {
+    if (m.type === "start" || m.type === "reset") {
+      if (session) { x.tinyasr_session_free(session); session = 0; }
       if (!x) {
         const [wasm, v] = await Promise.all([
           asset("tinyasr.wasm"),
@@ -121,7 +122,7 @@ ctx.onmessage = async ({ data: m }) => {
         free(lang);
         x.tinyasr_dealloc(err, 512);
       }
-      ctx.postMessage({ type: "ready" });
+      ctx.postMessage(m.type === "reset" ? { type: "reset-done", id: m.id } : { type: "ready" });
     } else if (m.type === "audio" && session) {
       const pcm = m.pcm as Float32Array;
       const p = x.tinyasr_alloc(pcm.length * 4);
