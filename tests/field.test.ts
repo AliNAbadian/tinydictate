@@ -1,0 +1,4 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {createSpan,replaceSpan,isSafeField} from '../src/features/field/model/span.ts';
+test('partial text replaces its own insertion rather than appending duplicates',()=>{let span=createSpan('hello world',6,11);span=replaceSpan(span,'hello world','new');span=replaceSpan(span,'hello new','new world');assert.equal(span.expected,'hello new world');assert.equal(span.end,15);});
+test('unexpected user edits stop dictation without overwriting',()=>{const span=createSpan('abc',3,3);assert.throws(()=>replaceSpan(span,'abc manual edit','voice'),/changed/);});
+test('blocks password, login OTP and payment metadata',()=>{assert.equal(isSafeField('password',''),false);assert.equal(isSafeField('text','one-time-code'),false);assert.equal(isSafeField('text','cc-number'),false);assert.equal(isSafeField('text','email'),true);assert.equal(isSafeField('number',''),false);});

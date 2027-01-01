@@ -1,0 +1,42 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/vazirmatn";
+@theme inline {
+  --font-sans: "Inter Variable", "Vazirmatn Variable", sans-serif;
+  --color-background: #101116;
+  --color-foreground: #f8fafc;
+  --color-primary: #c8f480;
+  --color-primary-foreground: #142311;
+  --color-muted: #20232d;
+  --color-muted-foreground: #a1a1aa;
+  --color-border: #353945;
+  --color-input: #353945;
+  --color-ring: #c8f480;
+  --color-secondary: #262a34;
+  --color-secondary-foreground: #f3f4f6;
+  --color-destructive: #f87171;
+  --color-accent: #222831;
+  --color-accent-foreground: #fff;
+  --radius-lg: 0.75rem;
+}
+html {
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+  background: #101116;
+  color: #f8fafc;
+  font-family: var(--font-sans);
+}
+textarea[dir="auto"] {
+  font-family: var(--font-sans);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
