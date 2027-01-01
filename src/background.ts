@@ -1,0 +1,1 @@
+chrome.action.onClicked.addListener(tab=>{if(tab.id===undefined)return;const id=tab.id;void chrome.sidePanel.open({tabId:id}).catch(()=>{});void chrome.scripting.executeScript({target:{tabId:id},files:['content.js']}).catch(()=>{});});
