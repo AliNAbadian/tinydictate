@@ -11,6 +11,7 @@ try {
  await field.exposeFunction('notifyPanel',msg=>p.evaluate(msg=>window.notifyField(msg),msg));
  await p.exposeFunction('sendToField',msg=>field.evaluate(msg=>window.send(msg),msg));
  await p.addInitScript(()=>{
+  AudioContext.prototype.createScriptProcessor=function(){throw new Error('Legacy ScriptProcessorNode must not be used');};
   const listeners=new Set();
   window.notifyField=msg=>{for(const listener of listeners)listener(msg,{tab:{id:1}})};
   window.chrome={tabs:{query:async()=>[{id:1}],sendMessage:async(_id,msg)=>window.sendToField(msg),onActivated:{addListener(){},removeListener(){}},create:async()=>{}},runtime:{getURL:s=>s,onMessage:{addListener:fn=>listeners.add(fn),removeListener:fn=>listeners.delete(fn)}}};
@@ -20,7 +21,7 @@ try {
  await p.getByLabel('Language').selectOption('en');
  await field.locator('#first').evaluate(e=>{e.setSelectionRange(e.value.length,e.value.length);e.focus()});
  await p.getByRole('button',{name:'Start recording'}).click();
- await p.getByText('Listening locally…',{exact:true}).waitFor({timeout:90000});
+ await Promise.race([p.getByText('Listening locally…',{exact:true}).waitFor({timeout:90000}),p.getByText('Legacy ScriptProcessorNode must not be used',{exact:true}).waitFor({timeout:90000}).then(()=>{throw new Error('Deprecated capture API was invoked')})]);
  await field.waitForFunction(()=>document.querySelector('#first').value.toLowerCase().includes('background'),{},{timeout:20000});
  await field.locator('#second').evaluate(e=>{e.setSelectionRange(e.value.length,e.value.length);e.focus()});
  await field.waitForFunction(()=>document.querySelector('#second').hasAttribute('data-tinydictate-active'),{},{timeout:2500});

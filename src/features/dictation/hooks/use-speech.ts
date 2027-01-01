@@ -19,13 +19,14 @@ export function useSpeech(
   const worker = useRef<Worker | null>(null);
   const stream = useRef<MediaStream | null>(null);
   const context = useRef<AudioContext | null>(null);
-  const processor = useRef<ScriptProcessorNode | null>(null);
+  const processor = useRef<AudioWorkletNode | null>(null);
   const current = useRef<Transcript>({ committed: [], partial: [] });
   const active = useRef(false);
   const paused = useRef(false);
   const listening = useRef(false);
   const resetting = useRef(false);
   const resetId = useRef(0);
+  const captureEpoch = useRef(0);
   const languageRef = useRef<"fa" | "en">("fa");
   const callback = useRef(onText);
   callback.current = onText;
@@ -34,7 +35,11 @@ export function useSpeech(
   function release() {
     active.current = false;
     listening.current = false;
-    processor.current?.disconnect();
+    if (processor.current) {
+      processor.current.port.onmessage = null;
+      processor.current.port.close();
+      processor.current.disconnect();
+    }
     processor.current = null;
     stream.current?.getTracks().forEach((t) => t.stop());
     stream.current = null;
@@ -52,6 +57,7 @@ export function useSpeech(
   async function start(language: "fa" | "en") {
     if (active.current) return;
     active.current = true;
+    ++captureEpoch.current;
     paused.current = false;
     resetting.current = false;
     languageRef.current = language;
@@ -122,13 +128,32 @@ export function useSpeech(
       await ac.resume();
       if (!active.current) return;
       setProgress(null);
+      if (!ac.audioWorklet) throw new Error("AudioWorklet is unavailable. Use a current Chrome version.");
+      await ac.audioWorklet.addModule(new URL("audio/pcm-worklet.js", location.href).href);
+      if (!active.current) return;
       const source = ac.createMediaStreamSource(media);
-      const node = ac.createScriptProcessor(4096, 1, 1);
+      const node = new AudioWorkletNode(ac, "tinydictate-pcm", {
+        numberOfInputs: 1,
+        numberOfOutputs: 1,
+        outputChannelCount: [1],
+        channelCount: 1,
+        channelCountMode: "explicit",
+        processorOptions: { epoch: captureEpoch.current, enabled: !paused.current },
+      });
       processor.current = node;
-      node.onaudioprocess = (e) => {
-        if (!active.current || paused.current || resetting.current) return;
-        const pcm = resample(e.inputBuffer.getChannelData(0), ac.sampleRate);
-        w.postMessage({ type: "audio", pcm }, [pcm.buffer]);
+      node.port.onmessage = ({ data }) => {
+        if (!active.current || paused.current || resetting.current || data.epoch !== captureEpoch.current) return;
+        if (!(data.samples instanceof Float32Array)) return;
+        const pcm = resample(data.samples, ac.sampleRate);
+        if (pcm.length) w.postMessage({ type: "audio", pcm }, [pcm.buffer]);
+      };
+      node.onprocessorerror = () => {
+        release();
+        worker.current?.terminate();
+        worker.current = null;
+        setRecording(false);
+        setLoading(false);
+        setStatus("Audio processing failed. Start dictation again.");
       };
       const muted = ac.createGain();
       muted.gain.value = 0;
@@ -138,6 +163,7 @@ export function useSpeech(
       w.onmessage = ({ data }) => {
         if (data.type === "reset-done" && data.id === resetId.current) {
           resetting.current = false;
+          if (active.current && !paused.current) processor.current?.port.postMessage({type:"capture",epoch:captureEpoch.current,enabled:true});
         } else if (data.type === "events" && !paused.current && !resetting.current) {
           current.current = mergeTranscript(current.current, data.events);
           for (const phrase of committedPhrases(data.events))
@@ -174,6 +200,7 @@ export function useSpeech(
   }
   function pauseSegment() {
     paused.current = true;
+    processor.current?.port.postMessage({type:"capture",epoch:++captureEpoch.current,enabled:false});
     current.current = { committed: [], partial: [] };
   }
   function resumeSegment() {
