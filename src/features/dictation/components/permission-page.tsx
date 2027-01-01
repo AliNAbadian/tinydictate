@@ -11,6 +11,7 @@ export function MicrophonePermissionPage() {
       const media=await navigator.mediaDevices.getUserMedia({audio:true});
       media.getTracks().forEach(track=>track.stop());
       setState('granted');
+      void chrome.runtime?.sendMessage?.({type:'tiny-microphone-verified'}).catch(()=>{});
       setMessage('Microphone enabled. Return to the website and start dictation.');
     } catch (error) {
       setState('error');

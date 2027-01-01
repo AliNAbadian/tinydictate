@@ -12,6 +12,7 @@ try {
  await field.exposeFunction('notifyPanel',msg=>p.evaluate(msg=>window.notifyField(msg),msg));
  await p.exposeFunction('sendToField',msg=>field.evaluate(msg=>window.send(msg),msg));
  await p.addInitScript(()=>{
+  navigator.permissions.query=async()=>Object.assign(new EventTarget(),{state:'granted'});
   const listeners=new Set();
   window.notifyField=msg=>{for(const listener of listeners)listener(msg,{tab:{id:1}})};
   window.chrome={tabs:{query:async()=>[{id:1}],sendMessage:async(_id,msg)=>window.sendToField(msg),onActivated:{addListener(){},removeListener(){}},create:async()=>{}},runtime:{getURL:s=>s,onMessage:{addListener:fn=>listeners.add(fn),removeListener:fn=>listeners.delete(fn)}}};
