@@ -1,4 +1,7 @@
 # TinyDictate 🎙️
+
+![TinyDictate — Speak it. Type it. A lime-green microphone keycap beside an audio waveform.](docs/tinydictate-thumbnail.png)
+
 Public beta Chrome MV3 extension prototype. Local voice-to-text for a selected input, textarea or supported contenteditable on a web page. No paid API or audio upload. Persian, English; only the selected language pack downloads on first use (about 34 / 32 MiB), verifies SHA-256 and caches locally.
 
 ## Try the beta
